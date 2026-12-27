@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>N1 mark sheet</title>
+<meta name="description" content="A daily practice app for the JLPT N1 Japanese exam. Answer vocabulary, grammar, reading and listening questions by filling in ovals; a big circle or cross and a cheering pencil show the result, each round ends with a percentage score, and missed ones come back later. Shows a countdown, a mistakes notebook with your answer beside the right one, a tappable map of every question, a 14-day chart and a list for your own words. Styled like a red printed mark sheet. Also: Japanese flashcards, SRS quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Old+Mincho:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1211);--ink:light-dark(#2a2523,#f7e6e1);--soft:light-dark(#6d5a55,#c9aaa2);--tint:light-dark(#fde9e4,#331d1a);--line:light-dark(#eba294,#7d4136);--red:light-dark(#c8371f,#ff8a72);--head:light-dark(#d9452b,#8f2a18);--lead:light-dark(#38332f,#f7e6e1);--onlead:light-dark(#fff,#1c1211)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;overflow-anchor:none}
+.band{padding:clamp(24px,4vw,48px) max(16px,calc((100vw - 1080px)/2))}
+h1,h2,p{margin:0}h2{font-size:26px;line-height:1.2;font-weight:900}
+.jp{font-family:"Zen Old Mincho","Hiragino Mincho ProN","Noto Serif JP",serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);border-radius:22px;padding:6px 18px;font-weight:700}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 12px;font-size:16px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.main{background:var(--lead);color:var(--onlead);border-color:var(--lead)}
+a{color:var(--red)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--head);color:#fff;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between;padding-block:20px!important}
+header h1{font-size:32px;line-height:1.05;font-weight:900}header p{font-size:15px}
+#count{font-size:32px;font-weight:900;line-height:1.05}
+.modes{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.modes button{flex:none}
+.modes [aria-pressed=true]{background:var(--lead);color:var(--onlead);border-color:var(--lead)}
+#quiz{background:var(--tint);padding-top:16px}
+.sheet{background:var(--bg);border:1.5px solid var(--line);margin-top:14px;padding:clamp(16px,3vw,32px)}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:15px}
+.bar{height:6px;background:var(--tint);margin:8px 0 20px}.bar i{display:block;height:100%;background:var(--red)}
+#q{font-size:clamp(20px,3vw,26px);line-height:1.75}#q u{text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:6px;font-weight:700}
+#q .pass{font-size:18px;line-height:1.95;margin-bottom:16px;max-width:40em}
+#ask{font-weight:700;margin:8px 0 14px}
+#opts{display:grid;gap:8px}
+#opts button{display:flex;gap:14px;align-items:center;text-align:left;border-radius:6px;padding:10px 14px;font-weight:500;font-size:17px;line-height:1.45}
+.ov{flex:none;width:24px;height:36px;border:1.5px solid var(--red);border-radius:12px;color:var(--red);display:grid;place-items:center;font-size:14px;font-weight:700}
+.pick .ov{background:var(--lead);border-color:var(--lead);color:var(--onlead)}
+#opts .ok{border:2.5px solid var(--ink);font-weight:700}#opts .no{text-decoration:line-through}
+#opts button:disabled{cursor:default;opacity:1;color:inherit}#opts em{margin-left:auto;font-style:normal;font-size:14px;flex:none;font-weight:700}
+#exp{margin-top:20px;border-top:1.5px solid var(--line);padding-top:16px;display:grid;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#exp b.big{font-size:20px}
+:root{--good:#1f7d46;--bad:#a81f2b}
+.sheet{scroll-margin-top:10px;position:relative;overflow-x:clip}.bar i{transition:width .5s}#q{outline:0}
+.enter #q,.enter #ask{animation:slide .4s both}.enter #opts button{animation:slide .4s both;animation-delay:calc(var(--n)*70ms + 90ms)}
+@keyframes slide{from{opacity:0;transform:translateX(36px)}}
+#opts button:not(:disabled){transition:transform .15s}#opts button:not(:disabled):hover{transform:translateX(5px)}#opts button:not(:disabled):active{transform:scale(.97)}
+#opts button.ok,#opts button.no{color:#fff;border:2.5px solid transparent;font-weight:700;text-decoration:none}
+#opts button.ok{background:var(--good);animation:pop .5s}#opts button.no{background:var(--bad);animation:shake .45s}
+#opts .ok .ov,#opts .no .ov{background:#fff;border-color:#fff;color:#2a2523}#opts .dim{opacity:.5!important}
+@keyframes pop{40%{transform:scale(1.04)}70%{transform:scale(.99)}}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.verdict{display:flex;align-items:center;gap:14px;color:#fff;border-radius:6px;padding:8px 16px;font-size:17px;line-height:1.35;animation:pop .5s}
+.verdict strong{display:block;font-size:28px;font-weight:900;line-height:1.15}.verdict.y{background:var(--good)}.verdict.n{background:var(--bad)}
+.pen{flex:none;width:52px;height:84px;overflow:visible;transform-origin:50% 100%}.y .pen{animation:hop .5s 3}.n .pen{animation:droop .8s both}
+@keyframes hop{50%{transform:translateY(-14px) rotate(8deg)}}@keyframes droop{to{transform:rotate(-12deg)}}
+#stamp{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}#stamp svg{width:min(62vw,300px);animation:stamp 1.1s both}
+#stamp circle,#stamp path{fill:none;stroke-width:13;stroke-linecap:round;stroke-dasharray:270;animation:ink .4s both}
+@keyframes ink{from{stroke-dashoffset:270}}@keyframes stamp{0%{transform:scale(1.25)}35%,65%{transform:none;opacity:1}100%{opacity:0}}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6}#fx i{position:absolute;width:10px;height:17px;border-radius:5px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:20px 36px}.ring{position:relative;width:210px;height:210px;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11;stroke:var(--tint)}.ring .v{stroke:var(--good);stroke-linecap:round;transition:stroke-dashoffset 1.1s ease-out}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;font-weight:900}
+.score .y .pen,.score .n .pen{width:64px;height:104px}.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.marks i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;background:var(--good);animation:slide .35s both;animation-delay:calc(var(--n)*80ms)}.marks .x{background:var(--bad);border-radius:6px}#voice{font-size:14px;color:var(--soft)}
+</style>
+<header class="band"><div><h1>N1 mark sheet</h1><p>A few questions a day until the JLPT</p></div><div><div id="count"></div><p id="when"></p></div></header>
+<main>
+<section id="quiz" class="band"><div class="modes" id="modes" role="group" aria-label="What to practice"></div>
+<div class="sheet"><div id="live"><div class="meta"><span id="kind"></span><span id="pos"></span></div><div class="bar"><i id="fill"></i></div>
+<div id="q" class="jp" lang="ja" tabindex="-1"></div><p id="ask"></p><div id="opts"></div><div id="exp" aria-live="polite" hidden></div></div>
+<div id="done" hidden></div></div></section><div id="stamp" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div>
+<style>
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 24px;margin:18px 0 0}.nums div{border-top:3px solid var(--red);padding-top:8px}.nums b{display:block;font-size:34px;font-weight:900;line-height:1.1}.nums span{font-size:15px;color:var(--soft)}
+h3{margin:36px 0 0;font-size:21px;line-height:1.3;font-weight:900}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;margin-top:12px}.days div{text-align:center;font-size:13px;color:var(--soft);line-height:1.4}
+.days i{display:block;background:var(--red);border-radius:9px 9px 3px 3px;transform-origin:bottom;animation:grow .6s both}.days .z{background:var(--line);height:4px!important;border-radius:2px}@keyframes grow{from{transform:scaleY(0)}}
+.miss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin-top:14px}
+.miss button{display:grid;gap:6px;align-content:start;text-align:left;border-radius:6px;padding:14px 16px;font-weight:500;transition:transform .15s}.miss button:hover{transform:translateY(-3px)}
+.miss .top{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft)}.miss strong{font-size:19px;line-height:1.45}
+.ans{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;line-height:1.5}.ans i,.tag{font-style:normal;color:#fff;font-weight:900;border-radius:5px;text-align:center;font-size:15px;line-height:26px;background:var(--bad)}.ans i.g{background:var(--good);border-radius:13px}.tag{font-size:14px;padding:0 9px;line-height:23px;background:var(--good)}
+.secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}.secs button{border-radius:6px;text-align:left;padding:12px 14px;display:grid;gap:4px}.secs small{font-size:14px;font-weight:500}
+.secs [aria-pressed=true]{background:var(--lead);color:var(--onlead);border-color:var(--lead)}
+.mix{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.mix i{transition:width .6s}.mix .s,.cells .s{background:var(--good)}.mix .m,.cells .m{background:var(--bad)}.mix .a{background:#ffc93c}
+.flt{margin-top:12px}.cells{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.cells button{padding:4px 14px;font-size:17px;font-weight:700;animation:slide .3s both;animation-delay:calc(min(var(--n),24)*14ms);max-width:100%;text-align:left}
+.cells .s,.cells .m{color:#fff;border-color:transparent}.cells .a{background:#ffc93c;color:#2a2523;border-color:transparent}.cells .u{border-style:dashed;color:var(--soft)}
+dialog{border:0;padding:0;width:min(560px,100%);max-width:100%;max-height:86%;margin:auto auto 0;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0;overflow:auto}
+@media(min-width:640px){dialog{margin:auto;border-radius:12px}}dialog[open]{animation:up .3s both}@keyframes up{from{transform:translateY(60px);opacity:0}}dialog::backdrop{background:#1c1211aa}
+#dlg{padding:20px clamp(16px,4vw,28px) 24px;display:grid;gap:12px}#dlg h2{font-size:28px}#dlg .jp{font-size:19px;line-height:1.85}#dlg u{text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:5px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px}
+.lst{list-style:none;margin:14px 0 0;padding:0}.lst li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+.lst small{display:block;font-size:15px;color:var(--soft)}label{display:block;font-weight:700;margin-top:12px}
+.need{background:var(--tint)}.sc{margin-top:14px}.sc p{display:flex;justify-content:space-between}.sc div{height:18px;border:1.5px solid var(--red);border-radius:9px;overflow:hidden}.sc i{display:block;height:100%;background:var(--red)}
+.note{font-size:15px;color:var(--soft);margin-top:12px;max-width:65ch}
+</style>
+<section class="band"><h2>Your answer sheet</h2><div class="nums" id="nums"></div>
+<h3>Last 14 days</h3><div class="days" id="days"></div>
+<h3>Mistakes notebook</h3><p class="note" id="mnote" style="margin-top:4px"></p><div class="miss" id="miss"></div><div class="row" id="mrow"></div>
+<h3>Every question</h3><p class="note" style="margin-top:4px">Tap one to see its answer and your record.</p><div class="secs" id="secs"></div><div class="modes flt" id="flt" role="group" aria-label="Filter questions"></div><div class="cells" id="cells"></div></section>
+<section class="band need"><div class="two"><div><h2>What a pass takes</h2><div class="sc" id="sc"></div><p class="note">Score below 19 in any one section and you fail, even with a high total. The first two sections share 110 minutes; listening is 55. Source: <a href="https://jlpt.jp/e/guideline/results.html">jlpt.jp</a></p></div>
+<div><h2>Your test day</h2><label for="date">Date</label><input type="date" id="date"><label for="len">Questions per round</label><select id="len"><option>5</option><option>10</option><option>20</option></select><p class="note">US tests are usually held once a year, on the first Sunday of December. December 5, 2027 is that Sunday, not a confirmed date. In 2026 US registration opened on August 18, so start checking <a href="https://aatj.org/jlpt-us">aatj.org</a> in July.</p></div></div></section>
+<section class="band"><div class="two"><div><h2>Add your own words</h2><form id="add"><label for="aw">Word</label><input id="aw" lang="ja" required maxlength="40" autocomplete="off"><label for="ar">Reading</label><input id="ar" lang="ja" required maxlength="60" autocomplete="off"><label for="am">Meaning in English</label><input id="am" required maxlength="120" autocomplete="off"><label for="as">Sentence you found it in (optional)</label><input id="as" lang="ja" maxlength="200" autocomplete="off"><div class="row"><button class="main">Add word</button></div></form><p id="amsg" role="status"></p></div><div><h2>Your word list</h2><ul class="lst" id="own"></ul></div></div></section>
+<section class="band need"><h2>Keep your progress safe</h2><p class="note">Progress lives in this browser only. To move to another device, copy the code there and restore it.</p><label for="code">Backup code</label><textarea id="code" rows="3" autocomplete="off"></textarea><div class="row"><button id="exp1">Create and copy code</button><button id="imp">Restore from code</button></div><p id="bmsg" role="status"></p><p class="note">The questions here are original practice written by Claude, an AI, and are not from past exams. Use official practice material as well, and ask a native speaker if one looks off.</p></section>
+</main><dialog id="dg" aria-label="Question details"><div id="dlg"></div></dialog>
+<script>{
+const V=`n|把握|はあく|はにぎ,ほうあく,はわく|grasp, full understanding|まず現状を正確に把握することが大切だ。|First, it is important to grasp the current situation accurately.
+n|妥協|だきょう|たきょう,だこう,だっきょう|compromise|品質については一切妥協しない。|We make no compromise at all on quality.
+n|配慮|はいりょ|はいろ,ばいりょ,はいりょう|consideration for others|周囲への配慮が足りない。|He lacks consideration for those around him.
+n|矛盾|むじゅん|ほこたて,むじん,もうじゅん|contradiction|彼の説明には矛盾がある。|There is a contradiction in his explanation.
+n|示唆|しさ|じさ,しさく,しじ|suggestion, implication|この結果は重要な示唆を含んでいる。|These results contain an important implication.
+n|克服|こくふく|かつふく,こくぶく,ごくふく|overcoming (a difficulty)|苦手分野の克服に努める。|I work at overcoming my weak areas.
+n|趣旨|しゅし|しゅうし,しゅじ,しゅうじ|main point, purpose|会議の趣旨を説明します。|I will explain the purpose of the meeting.
+n|逸材|いつざい|めんざい,いっさい,いちざい|person of exceptional talent|彼女は十年に一人の逸材だ。|She is the sort of talent you see once in ten years.
+n|措置|そち|しょち,そうち,せきち|measure, step taken|政府は緊急の措置を取った。|The government took emergency measures.
+n|推移|すいい|ついい,すい,すいうつ|change over time|人口の推移をグラフで示す。|The graph shows how the population has changed over time.
+n|緩和|かんわ|だんわ,えんわ,かんな|easing, relaxation|規制の緩和が進んでいる。|The easing of regulations is moving forward.
+n|貢献|こうけん|ぐけん,こうげん,くけん|contribution|地域社会への貢献が評価された。|Her contribution to the local community was recognized.
+n|執着|しゅうちゃく|しつちゃく,しっちゃく,じゅうちゃく|attachment, obsession|彼は地位への執着が強い。|He is strongly attached to his position.
+n|破綻|はたん|はじょう,はてい,はだん|collapse, breakdown|その計画は資金不足で破綻した。|The plan collapsed for lack of funds.
+n|誇張|こちょう|かちょう,こうちょう,ごちょう|exaggeration|その記事には誇張が多い。|That article contains a lot of exaggeration.
+n|是正|ぜせい|せせい,ぜしょう,ていせい|correction of something wrong|賃金格差の是正を求める。|They are calling for the wage gap to be corrected.
+n|均衡|きんこう|きんしょう,へいこう,ぎんこう|balance, equilibrium|需要と供給の均衡が崩れた。|The balance of supply and demand broke down.
+n|発足|ほっそく|はつあし,ほつあし,はつぞく|launch of an organization|新しい委員会が発足した。|A new committee was launched.
+n|遂行|すいこう|ついこう,ずいこう,すいぎょう|carrying out (a duty)|任務の遂行に全力を尽くす。|I will do everything I can to carry out the mission.
+n|貧富|ひんぷ|びんぷ,ひんふう,びんぼう|rich and poor|貧富の差が拡大している。|The gap between rich and poor is widening.
+n|由緒|ゆいしょ|ゆうしょ,ゆしょ,ゆうちょ|history, distinguished lineage|ここは由緒ある寺だ。|This is a temple with a distinguished history.
+n|出納|すいとう|しゅつのう,でおさめ,しゅっとう|receipts and payments|彼女は会社で出納を担当している。|She handles receipts and payments at her company.
+n|手際|てぎわ|てさい,しゅさい,てきわ|skill, efficiency in doing a task|母は料理の手際がいい。|My mother is efficient in the kitchen.
+n|兆し|きざし|しるし,あかし,ためし|sign, early indication|景気回復の兆しが見えてきた。|Signs of an economic recovery have begun to appear.
+v|覆す|くつがえす|おおす,ひるがえす,くりかえす|to overturn|新しい発見は定説を覆す可能性がある。|The new discovery could overturn the accepted theory.
+v|培う|つちかう|やしなう,ともなう,そこなう|to cultivate, build up (skills)|若いうちに判断力を培うべきだ。|You should build up your judgment while you are young.
+v|促す|うながす|そそのかす,もたらす,うるおす|to urge, encourage|医師は患者に休養を促すことがある。|Doctors sometimes urge patients to rest.
+v|遮る|さえぎる|よこぎる,うらぎる,かぎる|to block, interrupt|人の話を遮るのは失礼だ。|It is rude to interrupt someone.
+v|怠る|おこたる|なまける,おちいる,あなどる|to neglect (a duty)|点検を怠ると事故につながる。|Neglecting inspections leads to accidents.
+v|携わる|たずさわる|かかわる,まじわる,そなわる|to be engaged in (work)|将来は医療に携わる仕事がしたい。|I want a job that involves working in health care.
+v|損なう|そこなう|うしなう,おぎなう,ともなう|to damage, spoil|喫煙は健康を損なうおそれがある。|Smoking may damage your health.
+v|募る|つのる|まさる,あつまる,さぐる|to grow stronger; to recruit|連絡がなく、不安が募る一方だ。|With no word, my anxiety only grows.
+v|免れる|まぬがれる|のがれる,はなれる,まぎれる|to escape, be spared|彼は責任を免れることはできない。|He cannot escape responsibility.
+v|慕う|したう|うやまう,ねがう,になう|to look up to with affection|彼を慕う後輩は多い。|Many of his juniors look up to him.
+v|繕う|つくろう|おぎなう,よそおう,つくなう|to mend; to keep up appearances|破れた服を繕うのは得意だ。|I am good at mending torn clothes.
+v|阻む|はばむ|こばむ,いどむ,ひそむ|to block, prevent|言葉の壁が交流を阻むこともある。|A language barrier can also prevent exchange.
+v|赴く|おもむく|みちびく,おどろく,かたむく|to go to, head for (a post)|記者として現地に赴くことになった。|It was decided that I would go to the site as a reporter.
+v|滞る|とどこおる|とどまる,こおる,とこどおる|to stall, fall behind|作業が滞ると納期に間に合わない。|If the work stalls, we will miss the deadline.
+v|企てる|くわだてる|もくてる,へだてる,しただてる|to plot, attempt|悪事を企てる者がいる。|There are people plotting wrongdoing.
+v|潤う|うるおう|うるむ,におう,うるう|to be moistened; to prosper|観光客が増えれば町が潤う。|If tourists increase, the town will prosper.
+v|顧みる|かえりみる|かんがみる,こころみる,ふりむみる|to look back on; to pay heed to|彼は家庭を顧みることなく働いた。|He worked without paying any heed to his family.
+v|戒める|いましめる|なぐさめる,とがめる,いやしめる|to admonish, warn against|父は私の軽率な行動を戒めることがあった。|My father would sometimes admonish me for acting rashly.
+a|著しい|いちじるしい|めざましい,はなはだしい,ちょしい|remarkable, striking|この国の経済発展は著しい。|This country's economic growth is remarkable.
+a|紛らわしい|まぎらわしい|わずらわしい,うたがわしい,けがらわしい|confusingly similar|この二つの漢字は紛らわしい。|These two kanji are easy to mix up.
+a|潔い|いさぎよい|きよい,いさましい,こころよい|gracious, without excuses|彼は潔い態度で負けを認めた。|He admitted defeat graciously.
+a|乏しい|とぼしい|まずしい,さびしい,とほしい|scarce, lacking|この国は天然資源に乏しい。|This country is poor in natural resources.
+a|甚だしい|はなはだしい|いちじるしい,はなばなしい,おびただしい|extreme, gross|それは甚だしい誤解だ。|That is a gross misunderstanding.
+a|煩わしい|わずらわしい|まぎらわしい,わざとらしい,うるわしい|bothersome|煩わしい手続きは避けたい。|I want to avoid bothersome procedures.
+a|巧みな|たくみな|こうみな,うまみな,たくましみな|skillful|彼女は巧みな話術で客を引きつけた。|She drew customers in with her skillful way of talking.
+a|厳かな|おごそかな|おろそかな,きびしかな,ひそかな|solemn|式は厳かな雰囲気の中で行われた。|The ceremony took place in a solemn atmosphere.
+a|速やかな|すみやかな|はやかな,さわやかな,しなやかな|prompt|速やかな対応に感謝します。|Thank you for your prompt response.
+a|健やかな|すこやかな|けんやかな,さわやかな,おだやかな|healthy|子どもの健やかな成長を願う。|I hope for the healthy growth of children.
+a|円滑な|えんかつな|えんこつな,まるなめな,えんがつな|smooth, without trouble|円滑な運営にご協力ください。|Please help us keep things running smoothly.
+a|顕著な|けんちょな|けんちゃくな,げんちょな,けいちょな|marked, conspicuous|都市部で顕著な変化が見られる。|Marked changes can be seen in urban areas.
+a|画期的な|かっきてきな|がきてきな,がっきてきな,かくきてきな|groundbreaking|これは画期的な発明だ。|This is a groundbreaking invention.
+a|過酷な|かこくな|かごくな,かくこくな,すこくな|harsh, severe|彼らは過酷な環境で働いている。|They work in a harsh environment.`.split('\n').map(l=>{const[k,w,r,x,m,s,t]=l.split('|');return{id:'v:'+w,g:'v',k,w,r,x:x.split(','),m,s,t}});
+const G=`を皮切りに|starting with (the first in a series)|東京公演＿、全国十都市でコンサートが開かれる。|を限りに,をよそに,をおいて|Starting with the Tokyo show, concerts will be held in ten cities nationwide.
+をよそに|paying no attention to|住民の反対＿、工事は予定どおり進められた。|を皮切りに,を限りに,をおいて|Construction went ahead as planned, ignoring residents' opposition.
+をおいて|no one or nothing other than|この仕事を任せられる人は、彼女＿ほかにいない。|をもって,をよそに,を踏まえて|There is no one but her who can be trusted with this job.
+を余儀なくされた|was forced to|大雪のため、多くの乗客が駅で一夜を明かすこと＿。|を禁じ得なかった,に越したことはなかった,には当たらなかった|Because of heavy snow, many passengers were forced to spend the night at the station.
+を禁じ得なかった|could not hold back (a feeling)|被災者の話を聞いて、涙＿。|を余儀なくされた,には及ばなかった,を兼ねていた|I could not hold back tears when I heard the survivors' stories.
+まじき|that must not be (for someone in that position)|生徒に手を上げるとは、教師にある＿行為だ。|べからず,ごとき,まい|Hitting a student is conduct unbecoming of a teacher.
+んがために|in order to (formal)|夢を実現せ＿、彼は会社を辞めて留学した。|んばかりに,ぬまでも,ぬとも|In order to realize his dream, he quit his company and studied abroad.
+なり|as soon as|彼は部屋に入る＿、窓を全部開けた。|がてら,かたわら,ともなると|As soon as he entered the room, he opened all the windows.
+そばから|no sooner than, again and again|片付ける＿、子どもがおもちゃを散らかす。|までもなく,ことなしに,べく|No sooner do I tidy up than the kids scatter their toys again.
+かたわら|while also (alongside a main job)|彼は会社に勤める＿、週末は小説を書いている。|そばから,なり,や否や|While working at a company, he writes novels on weekends.
+が早いか|the moment that|ベルが鳴る＿、学生たちは教室を飛び出した。|かたわら,までもなく,ことなしに|The moment the bell rang, the students rushed out of the classroom.
+ともなると|when it comes to being (a certain level)|社長＿、休日もゆっくり休めないのだろう。|なりに,なくして,をおいて|When you are a company president, you probably cannot relax even on days off.
+なくして|without|皆様の支援＿、今回の成功はあり得ませんでした。|ならでは,なりに,とあって|Without everyone's support, this success would have been impossible.
+ならでは|unique to|この店には、老舗＿の味がある。|なくして,ばかり,がてら|This place has a flavor only a long-established shop can offer.
+とあって|because (a special situation)|三連休の初日＿、高速道路は朝から混雑している。|なくして,をよそに,ならでは|As it is the first day of a three-day weekend, the expressways have been busy since morning.
+とあれば|if it is for|子どものため＿、親はどんな苦労もいとわない。|にして,なりに,ながらに|If it is for their children, parents do not mind any hardship.
+に足る|worthy of|彼は信頼する＿人物だ。|に堪えない,に即した,を兼ねた|He is a person worthy of trust.
+に堪えない|unbearable to (read, watch, hear)|その記事はひどい中傷ばかりで、読む＿。|に足る,に越したことはない,に限る|The article is nothing but vicious slander and is unbearable to read.
+に即して|in line with (reality, rules)|規則は、現場の実情＿見直すべきだ。|にひきかえ,にかまけて,とばかりに|The rules should be revised in line with actual conditions on the ground.
+にひきかえ|in contrast to|社交的な兄＿、弟は無口でおとなしい。|に即して,にかこつけて,にあって|In contrast to his sociable older brother, the younger one is quiet and reserved.
+にかこつけて|using as an excuse|彼は出張＿、観光を楽しんできたらしい。|にひきかえ,に即して,にもまして|It seems he used the business trip as an excuse to enjoy some sightseeing.
+とばかりに|as if to say|彼は出て行け＿、ドアを指さした。|ながらに,とあって,べく|He pointed at the door as if to say "get out".
+ばこそ|precisely because|君の将来を思え＿、厳しいことを言うのだ。|ばかりに,どころか,まじく|It is precisely because I care about your future that I say harsh things.
+ずにはおかない|will not fail to|この映画は、見る人を感動させ＿。|るまでもない,るには及ばない,ればそれまでだ|This film never fails to move its viewers.
+きらいがある|tend to (a bad habit)|彼は物事を悲観的に考えすぎる＿。|に足る,までもない,に越したことはない|He tends to think about things too pessimistically.
+極まりない|extremely (negative)|深夜に大声で電話をするとは、非常識＿。|に足る,を禁じ得ない,に堪える|Talking loudly on the phone late at night is utterly thoughtless.
+てやみません|never stop (hoping, wishing)|お二人の幸せを願っ＿。|てはいけません,てはいられません,てみせます|I sincerely and always wish the two of you happiness.
+までもない|there is no need to|そんな簡単なことは、わざわざ説明する＿。|に堪えない,きらいがある,にほかならない|There is no need to go out of your way to explain something that simple.
+たりとも|not even (one)|試験まで、一日＿無駄にはできない。|ならでは,ばかりか,とあれば|I cannot waste even a single day before the exam.
+ながらに|while still in the state of; by|その子は生まれ＿して、優れた音感を持っていた。|がてらに,ずくめに,まみれに|The child had an excellent ear for music from birth.`.split('\n').map(l=>{const[a,m,s,x,t]=l.split('|');return{id:'g:'+a,g:'g',a,m,s,x:x.split(','),t}});
+const R=[
+{id:'r:1',p:'失敗から学べ、とよく言われる。しかし、失敗しただけで何かが身につくわけではない。なぜうまくいかなかったのかを言葉にし、次の行動に結びつけて初めて、失敗は経験と呼べるものになる。振り返りを欠いた失敗は、単なる出来事にすぎない。',q:'筆者の考えに最も近いものはどれか。',a:'失敗は、原因を考えて次に生かしてこそ意味を持つ。',x:['失敗は多ければ多いほど、人を成長させる。','失敗は言葉にせず、早く忘れたほうがよい。','失敗を避けるために、十分な準備をすべきだ。'],n:'The key is 〜て初めて (only after): a failure becomes experience only once you put the cause into words and act on it.'},
+{id:'r:2',p:'便利な道具は、私たちから手間を奪う。それは普通、良いことだと考えられている。だが、手間の中には、考える時間や人と関わる機会も含まれていたのではないか。手間を省くことに異論はない。ただ、何が一緒に省かれているのかには、もう少し敏感でありたい。',q:'筆者が最も言いたいことは何か。',a:'手間を省くことで同時に失われるものにも、目を向けるべきだ。',x:['便利な道具はできるだけ使わないほうがよい。','手間を省けば、人と関わる機会が増える。','考える時間を増やすために、道具を改良すべきだ。'],n:'手間を省くことに異論はない rules out the anti-tool answer. The claim comes after ただ.'},
+{id:'r:3',p:'お客様各位\n平素より当館をご利用いただき、誠にありがとうございます。設備点検に伴い、来月十日は終日休館とさせていただきます。なお、同日が返却期限の図書につきましては、翌十一日までにご返却いただければ、延滞の扱いとはいたしません。返却ポストは点検のため使用できませんので、ご了承ください。',q:'十日が返却期限の本を持っている人は、どうすればよいか。',a:'十一日までに返却する。',x:['十日に返却ポストへ入れる。','十日に窓口で延長を申し込む。','九日までに必ず返却しなければならない。'],n:'The library is closed on the 10th and the return box is out of use, but returns by the 11th are not treated as late.'},
+{id:'r:4',p:'専門家の説明がわかりにくいのは、必ずしも言葉が難しいからではない。むしろ、相手が何を知らないのかを見失っているからであることが多い。長くその分野にいると、知らなかった頃の自分を思い出すことが難しくなる。知識が増えることは、ある意味で、初心者の視点を失うことでもあるのだ。',q:'筆者によると、専門家の説明がわかりにくいのは、多くの場合なぜか。',a:'相手がどこでつまずくのかが、見えなくなっているから。',x:['難しい専門用語を使いたがるから。','自分の知識に自信がないから。','初心者に教えることに関心がないから。'],n:'むしろ marks the real reason: experts lose sight of what the listener does not know.'},
+{id:'r:5',p:'計画どおりに進む旅は、安心ではあるが、後から思い出すことは案外少ない。記憶に残るのは、乗り遅れた電車や、道に迷って入った小さな食堂のほうである。予定外の出来事は、その場では困り事でしかない。それが時を経て、旅の輪郭を形づくるものになる。',q:'「それ」とは何を指すか。',a:'予定外の出来事',x:['計画どおりに進む旅','旅に対する安心感','旅の計画を立てること'],n:'それ points to the subject of the sentence just before it: 予定外の出来事, which felt like mere trouble at the time.'}
+].map(o=>({...o,g:'r'}));
+const L=[
+{id:'l:1',d:[['f','課長、明日の会議の資料ですが、印刷しておきましょうか。'],['m','ああ、それが、今回から画面で共有することになったんだ。'],['f','では、データを皆さんに送っておけばいいですね。'],['m','うん。ただその前に、三ページの売上の数字が古いから、直してくれる？'],['f','わかりました。すぐ取りかかります。']],q:'女の人は、まず何をしますか。',a:'売上の数字を直す',x:['資料を印刷する','データを全員に送る','画面の準備をする'],n:'その前に (before that) moves the correction ahead of sending the file.'},
+{id:'l:2',d:[['m','引っ越したんだって？駅から遠くなったんでしょう。'],['f','そうなの。家賃もほとんど変わらないし。'],['m','じゃあ、部屋が広くなったとか？'],['f','それがむしろ狭いくらい。でも、前のところは夜中まで車の音がひどくて。今はぐっすり眠れるの。']],q:'女の人は、どうして引っ越しましたか。',a:'前の家がうるさかったから',x:['家賃を安くしたかったから','広い部屋に住みたかったから','駅の近くに住みたかったから'],n:'Rent, size and distance are each ruled out. The reason follows でも.'},
+{id:'l:3',d:[['f','新しい企画書、どうだった？'],['m','発想は面白いと思うよ。データも十分そろってるし。'],['f','よかった。じゃあ、このまま出しても？'],['m','うーん、読む人は忙しいからね。結論が最後まで出てこないのは、ちょっと。'],['f','なるほど。組み立てを変えてみる。']],q:'男の人は、企画書の何が問題だと言っていますか。',a:'結論が出てくるのが遅いこと',x:['発想が平凡なこと','データが足りないこと','文章が短すぎること'],n:'ちょっと left hanging is a soft criticism: the conclusion does not appear until the very end.'},
+{id:'l:4',d:[['m','最近、地方に移り住む若者が増えていると言われます。自然の豊かさや生活費の安さが注目されがちですが、実際に話を聞いてみると、多くの人が口にするのは、自分の仕事が誰の役に立っているのかが見える、ということでした。都会では得にくかった手応えが、彼らを引きつけているようです。']],q:'若者が地方に引きつけられる理由は何だと言っていますか。',a:'仕事の手応えを感じられること',x:['自然が豊かなこと','生活費が安いこと','仕事の種類が多いこと'],n:'注目されがちですが signals that nature and low costs are not the main point.'},
+{id:'l:5',d:[['f','すみません、この講座に申し込みたいんですが。'],['m','申し訳ありません。土曜のクラスは定員に達しておりまして。水曜の夜でしたら、まだ空きがございます。'],['f','水曜は仕事で無理ですね。キャンセル待ちはできますか。'],['m','はい、こちらの用紙にご記入いただければ、空きが出しだいご連絡いたします。'],['f','じゃあ、それでお願いします。']],q:'女の人は、このあとどうしますか。',a:'用紙に記入して連絡を待つ',x:['水曜のクラスに申し込む','土曜のクラスの料金を払う','別の講座を探す'],n:'それで refers to filling in the form to join the waiting list (キャンセル待ち).'}
+].map(o=>({...o,g:'l'}));
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),KEY='n1sheet1';
+const NAME={v:'Vocabulary',g:'Grammar',r:'Reading',l:'Listening'},GAP=[0,1,3,7,14,30,60];
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const blank=()=>({c:{},w:{},own:[],log:{},date:'2027-12-05',len:10});
+// Keep only well-formed data, so a damaged save or code cannot break the page
+const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
+ for(const[k,c]of Object.entries(o.c||{}))if(Array.isArray(c)&&c.length===4)b.c[k]=[Math.min(6,Math.max(0,c[0]|0)),String(c[1]),c[2]|0,c[3]|0];
+ for(const[k,c]of Object.entries(o.w||{}))if(Array.isArray(c)&&c.length===3)b.w[k]=c.map(String);
+ if(Array.isArray(o.own))b.own=o.own.filter(x=>x&&x.w&&x.r&&x.m).map(x=>({w:String(x.w),r:String(x.r),m:String(x.m),s:String(x.s||'')}));
+ for(const[k,n]of Object.entries(o.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(k))b.log[k]=n|0;
+ if(/^\d{4}-\d\d-\d\d$/.test(o.date))b.date=o.date;if([5,10,20].includes(+o.len))b.len=+o.len;return b};
+let S=blank();try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const own=()=>S.own.map(o=>({...o,id:'o:'+o.w,g:'v',own:1,t:''}));
+const all=()=>[...V,...own(),...G,...R,...L],find=id=>all().find(c=>c.id===id);
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let mode='all',Q=[],at=0,cur=null,right=0,total=0,marks=[],combo=0;
+const pool=m=>m==='miss'?all().filter(c=>S.c[c.id]&&S.c[c.id][3]&&S.c[c.id][0]<3):all().filter(c=>m==='all'||c.g===m);
+function start(m){mode=m;const p=pool(m),t=day(),seen=p.filter(c=>S.c[c.id]);
+ const due=seen.filter(c=>S.c[c.id][1]<=t).sort((a,b)=>S.c[a.id][1]<S.c[b.id][1]?-1:1),later=seen.filter(c=>S.c[c.id][1]>t).sort((a,b)=>S.c[a.id][0]-S.c[b.id][0]);
+ let fresh=mix(p.filter(c=>!S.c[c.id]));
+ if(m==='all'){const o={v:[],g:[],r:[],l:[]};fresh.forEach(c=>o[c.g].push(c));fresh=[];const pat='vgvgvrvgvl';for(let i=0,left=1;left;i++){const c=o[pat[i%10]].shift();if(c)fresh.push(c);left=Object.values(o).some(x=>x.length)}}
+ deal([...due,...fresh,...later].slice(0,S.len).map(c=>c.id))}
+function deal(ids){Q=ids;at=right=combo=0;marks=[];total=Q.length;modes();next()}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,top1=()=>{const f=()=>document.querySelector('.sheet').scrollIntoView({block:'start',behavior:'instant'});f();requestAnimationFrame(f)};
+const pen=y=>`<svg class="pen" viewBox="0 0 52 84" aria-hidden="true"><rect x="12" y="2" width="28" height="13" rx="5" fill="#f3a7a0"/><path d="M12 13h28v6H12z" fill="#cfd3d6"/><path d="M12 19h28v42H12z" fill="#ffc93c"/><path d="M33 19h7v42h-7z" fill="#eba91f"/><path d="M12 61h28L26 82z" fill="#f6d9b0"/><path d="M21.300 75h9.400L26 82z" fill="#2a2523"/>${y?'<path d="M12 40L2 28M40 40l10-12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M17 36q3-5 6 0M29 36q3-5 6 0M19 44q7 9 14 0" fill="none" stroke="#2a2523" stroke-width="2.500" stroke-linecap="round"/>':'<path d="M12 42L4 54M40 42l8 12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="36" r="2.200" fill="#2a2523"/><circle cx="32" cy="36" r="2.200" fill="#2a2523"/><path d="M20 49q6-6 12 0" fill="none" stroke="#2a2523" stroke-width="2.500" stroke-linecap="round"/>'}</svg>`;
+function stamp(y){if(calm())return;$('stamp').innerHTML='<svg viewBox="0 0 100 100">'+(y?'<circle cx="50" cy="50" r="41" stroke="#1f9d55"/>':'<path d="M18 18L82 82M82 18L18 82" stroke="#d02c3a"/>')+'</svg>';clearTimeout(stamp.t);stamp.t=setTimeout(()=>$('stamp').innerHTML='',1100)}
+function party(n){if(calm()||!$('fx').animate)return;const C=['#1f9d55','#ffc93c','#ff7a5c','#4fb3d9','#f3a7a0'];
+ for(let i=0;i<n;i++){const e=document.createElement('i');e.style.cssText=`left:50%;top:45%;background:${C[i%5]}`;$('fx').append(e);const a=Math.random()*6.28,d=120+Math.random()*260,x=Math.cos(a)*d,y=Math.sin(a)*d-120;
+  e.animate([{transform:'none',opacity:1},{transform:`translate(${x}px,${y}px) rotate(${x}deg)`,opacity:1,offset:.45},{transform:`translate(${x*1.2}px,${y+420}px) rotate(${x*3}deg)`,opacity:0}],{duration:1300+Math.random()*900,easing:'cubic-bezier(.2,.7,.5,1)'}).onfinish=()=>e.remove()}}
+function make(id){const c=find(id);if(!c)return null;const o={id,pick:-1};
+ if(c.g==='v'){const b=(S.c[id]||[0])[0];o.read=!c.own&&b%2===0;
+  if(o.read){o.a=c.r;o.x=c.x}else{o.a=c.m;o.x=mix(V.filter(z=>z.m!==c.m&&(c.own||z.k===c.k))).slice(0,3).map(z=>z.m)}}
+ else{o.a=c.a;o.x=c.x}
+ o.o=mix([o.a,...o.x]);return o}
+function next(){hush();$('fx').innerHTML=$('stamp').innerHTML='';$('exp').hidden=true;if(at>=Q.length)return finish();cur=make(Q[at]);if(!cur){Q.splice(at,1);total=Q.length;return next()}draw();const l=$('live');l.classList.remove('enter');void l.offsetWidth;l.classList.add('enter')}
+const mark=(s,w)=>esc(s).replace(esc(w),m=>'<u>'+m+'</u>');
+function draw(){$('live').hidden=false;$('done').hidden=true;const c=find(cur.id),dn=cur.pick>=0;
+ $('kind').textContent=NAME[c.g];$('pos').textContent=(at+1)+' of '+Q.length;$('fill').style.width=(at+dn)/Q.length*100+'%';
+ let q,a;
+ if(c.g==='v'){q=c.s?mark(c.s,c.w):'<u>'+esc(c.w)+'</u>';a=cur.read?'Choose the reading of the underlined word.':'Choose the meaning of the underlined word.'}
+ if(c.g==='g'){q=esc(c.s).replace('＿',dn?'<u>'+esc(c.a)+'</u>':'（　　　）');a='Choose what fits in the blank.'}
+ if(c.g==='r'){q='<p class="pass">'+esc(c.p).replace(/\n/g,'<br>')+'</p>'+esc(c.q);a='Choose the best answer.'}
+ if(c.g==='l'){q=(dn||cur.show?'<p class="pass">'+c.d.map(([w,t])=>(c.d.length>1?(w==='f'?'女：':'男：'):'')+esc(t)).join('<br>')+'</p>':'')+esc(c.q);a='Listen, then choose the best answer.'}
+ $('q').innerHTML=q;$('ask').innerHTML=a+(c.g==='l'?'<span class="row"><button data-do="play">Play audio</button>'+(dn||cur.show?'':'<button data-do="show">Show script</button>')+'</span><span id="voice"></span>':'');
+ $('opts').innerHTML=cur.o.map((t,i)=>{const ok=dn&&t===cur.a,pk=i===cur.pick;return`<button data-i="${i}" style="--n:${i}" ${dn?'disabled':''} class="${ok?'ok ':''}${pk?'pick ':''}${pk&&!ok?'no':''}${dn&&!ok&&!pk?'dim':''}"><span class="ov">${i+1}</span><span>${esc(t)}</span>${ok?`<em>◯ ${pk?'Correct':'Right answer'}</em>`:dn&&pk?'<em>✕ Your answer</em>':''}</button>`}).join('');
+ if(dn)explain(c)}
+function explain(c){let h='';
+ if(c.g==='v')h=`<div><b class="big" lang="ja">${esc(c.w)}（${esc(c.r)}）</b><br>${esc(c.m)}</div>`+(c.t?`<p>${esc(c.t)}</p>`:'');
+ if(c.g==='g')h=`<div><b class="big" lang="ja">〜${esc(c.a)}</b><br>${esc(c.m)}</div><p>${esc(c.t)}</p>`;
+ if(c.n)h=`<p>${esc(c.n)}</p>`;
+ const b=S.c[c.id],y=cur.o[cur.pick]===cur.a;h=`<div class="verdict ${y?'y':'n'}">${pen(y)}<div><strong>${y?'◯ Correct!':'✕ Not quite'}</strong>${y?combo>1?combo+' in a row':'Nice work':'The answer is '+(cur.o.indexOf(cur.a)+1)+'. <span lang="ja">'+esc(cur.a)+'</span>'}</div></div>`+h;h+=`<p class="note" style="margin:0">${y?(b[1]>day()?'Back in '+GAP[b[0]]+(GAP[b[0]]===1?' day':' days'):'Marked right'):'This one comes back in your next round'}</p><div class="row"><button class="main" data-do="next">${at+1<Q.length?'Next question':'See your score'}</button>${c.g==='l'?'':'<button data-do="play">Hear it</button>'}<button data-do="ask">Copy to ask a friend</button></div><span id="voice2" role="status"></span>`;
+ $('exp').innerHTML=h;$('exp').hidden=false}
+function answer(i){if(!cur||cur.pick>=0||!(i in cur.o))return;cur.pick=i;const ok=cur.o[i]===cur.a,k=cur.id,b=S.c[k]||[0,day(),0,0];
+ if(ok){if(b[1]<=day()){b[0]=Math.min(6,b[0]+1);b[1]=day(GAP[b[0]])}b[2]++;right++;combo++}else{b[0]=0;b[1]=day();b[3]++;combo=0;S.w[k]=[cur.o[i],cur.a,day()]}
+ marks[at]=ok;S.c[k]=b;S.log[day()]=(S.log[day()]||0)+1;save();$('live').classList.remove('enter');draw();side();stamp(ok);if(ok)party(combo>2?44:22);
+ document.querySelector('[data-do=next]').focus({preventScroll:true});$('exp').scrollIntoView({block:'nearest'})}
+function finish(){cur=null;$('live').hidden=true;$('done').hidden=false;
+ const p=total?Math.round(right/total*100):0,miss=marks.filter(m=>!m).length;
+ $('done').innerHTML=total?`<div class="score"><div class="ring" role="img" aria-label="${p}% correct"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" stroke-dasharray="270.2" stroke-dashoffset="270.2" ${p?'':'style="display:none"'}/></svg><b id="pct">${p}%</b></div><div class="${p>=60?'y':'n'}">${pen(p>=60)}</div><div><h2>${p===100?'Perfect round!':p>=80?'Great round!':p>=60?'Good work!':'Keep going!'}</h2><p style="margin-top:8px;font-size:18px">${right} of ${total} correct</p></div></div><div class="marks">${marks.map((m,i)=>`<i style="--n:${i}" class="${m?'':'x'}" role="img" aria-label="Question ${i+1} ${m?'correct':'wrong'}">${m?'◯':'✕'}</i>`).join('')}</div><div class="row" style="margin-top:22px">${miss?`<button class="main" data-do="retry">Retry the ${miss} you missed</button>`:''}<button class="${miss?'':'main'}" data-go="${mode}">New round</button></div>${miss?`<h3>What you missed</h3><div class="miss">${Q.filter((k,i)=>!marks[i]).map(find).filter(c=>c&&S.c[c.id]).map(card).join('')}</div>`:''}`:`<h2>${mode==='miss'?'No mistakes waiting':'Nothing here yet'}</h2><p style="margin-top:8px">Questions you miss collect here until you get them right three times running.</p><div class="row"><button class="main" data-go="all">Start a mixed round</button></div>`;
+ if(total){const v=$('done').querySelector('.v'),end=270.2*(1-p/100);void v.getBoundingClientRect();v.style.strokeDashoffset=end;
+  if(!calm()){const t0=performance.now(),e=$('pct'),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1100));e.textContent=Math.round(p*(1-(1-k)**3))+'%';if(k<1&&e.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}if(p>=80)party(90)}}
+const modes=()=>$('modes').innerHTML=[['all','Mixed'],['v','Vocabulary'],['g','Grammar'],['r','Reading'],['l','Listening'],['miss','Mistakes']].map(([k,n])=>`<button data-go="${k}" aria-pressed="${k===mode}">${n}</button>`).join('');
+// Speech uses the device's own Japanese voice
+const syn=window.speechSynthesis;let run=0;const hush=()=>{run++;try{syn&&syn.cancel()}catch(e){}};
+try{syn&&syn.getVoices()}catch(e){}
+function play(c=find(cur.id),el){const say=m=>{const e=el||$('voice2')||$('voice');if(e)e.textContent=m};hush();const me=run;
+ if(!syn)return say('This browser has no speech. Read the script instead.');
+ const vs=syn.getVoices().filter(v=>/^ja/i.test(v.lang));if(syn.getVoices().length&&!vs.length)return say('No Japanese voice is installed on this device. Add one in its text-to-speech settings, or read the script.');
+ const ls=c.g==='l'?[...c.d,['n',c.q]]:[['n',c.g==='g'?c.s.replace('＿',c.a):c.g==='r'?c.p:c.s||c.w]];say('');
+ let i=0;const go=()=>{if(me!==run||i>=ls.length)return;const[w,t]=ls[i++],u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(vs.length)u.voice=vs[w==='m'&&vs[1]?1:0];u.pitch=w==='m'?.7:w==='f'?1.2:1;u.onend=()=>setTimeout(go,300);u.onerror=e=>{if(me===run&&!/cancel|interrupt/.test(e.error))say('Audio did not play. Read the script instead.')};syn.speak(u)};go()}
+const copy=(t,el)=>{const no=()=>{el.textContent='Copying was blocked by the browser.'};try{navigator.clipboard.writeText(t).then(()=>{el.textContent='Copied.'},no)}catch(e){no()}};
+function askText(c=find(cur.id),w){const q=c.g==='g'?c.s.replace('＿','（　　）'):c.g==='r'?c.p+'\n'+c.q:c.g==='l'?c.d.map(x=>x[1]).join('\n')+'\n'+c.q:(c.s||c.w)+'\n「'+c.w+'」';
+ if(w!==undefined)return'この問題、教えてもらえますか？\n'+q+'\n正解: '+(w?w[1]:c.a||c.r)+(w?'\n私の答え: '+w[0]:'');
+ return'この問題、教えてもらえますか？\n'+q+'\n'+cur.o.map((t,i)=>(i+1)+'. '+t).join('\n')+'\n正解: '+cur.a+(cur.o[cur.pick]!==cur.a?'\n私の答え: '+cur.o[cur.pick]:'')}
+function side(){ownList();const d=new Date(S.date+'T00:00'),n=Math.round((d-new Date(day()+'T00:00'))/864e5);
+ $('count').textContent=n>1?n+' days to go':n===1?'Tomorrow':n===0?'Test day':'Set a new date';$('when').textContent=(S.date==='2027-12-05'?'Expected ':'')+d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ $('date').value=S.date;$('len').value=S.len;const A=all();
+ let st=0;for(let i=S.log[day()]?0:1;S.log[day(-i)];i++)st++;const due=A.filter(c=>S.c[c.id]&&S.c[c.id][1]<=day()).length;
+ let ok=0,ng=0;A.forEach(c=>{const b=S.c[c.id];if(b){ok+=b[2];ng+=b[3]}});
+ $('nums').innerHTML=[[ok+ng?Math.round(ok/(ok+ng)*100)+'%':'–','correct overall'],[S.log[day()]||0,'answered today'],[st,st===1?'day streak':'days streak'],[due,'due for review']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+ const D=[...Array(14)].map((_,i)=>[day(i-13),S.log[day(i-13)]||0]),mx=Math.max(10,...D.map(x=>x[1]));
+ $('days').innerHTML=D.map(([d,n],i)=>`<div>${n||''}<i class="${n?'':'z'}" style="height:${Math.max(6,n/mx*90)}px"></i>${i===13||i%3===1?+d.slice(5,7)+'/'+ +d.slice(8):'&nbsp;'}</div>`).join('');
+ const M=missed(),open=M.filter(c=>S.c[c.id][0]<3).length;
+ $('mnote').textContent=M.length?`${open} to fix, ${M.length-open} fixed. Get one right three times running to fix it.`:'Questions you miss are kept here, with your answer beside the right one.';
+ $('miss').innerHTML=M.slice(0,more?M.length:6).map(card).join('');
+ $('mrow').innerHTML=(open?'<button class="main" data-go="miss">Practice mistakes</button>':'')+(M.length>6?`<button id="more">${more?'Show fewer':'Show all '+M.length}</button>`:'');
+ grid()}
+let sec='v',flt='all',more=false;
+const state=c=>{const b=S.c[c.id];return!b?'u':b[0]>2?'s':b[0]===0&&b[3]?'m':'a'},title=c=>c.g==='v'?c.w:c.g==='g'?'〜'+c.a:c.q;
+const missed=()=>all().filter(c=>S.c[c.id]&&S.c[c.id][3]).sort((a,b)=>(S.c[a.id][0]>2)-(S.c[b.id][0]>2)||((S.w[b.id]||'')[2]||'').localeCompare((S.w[a.id]||'')[2]||'')||S.c[b.id][3]-S.c[a.id][3]);
+const pair=c=>{const w=S.w[c.id];return(w?`<span class="ans"><i>✕</i><span lang="ja">${esc(w[0])}</span></span>`:'')+`<span class="ans"><i class="g">◯</i><span lang="ja">${esc(w?w[1]:c.g==='v'?c.r+' / '+c.m:c.a)}</span></span>`};
+const card=c=>`<button data-see="${esc(c.id)}"><span class="top"><span>${NAME[c.g]}</span>${S.c[c.id][0]>2?'<span class="tag">Fixed</span>':`<span>missed ${S.c[c.id][3]}×</span>`}</span><strong class="jp" lang="ja">${c.g==='g'?esc(c.s).replace('＿','（　　）'):esc(title(c))}</strong>${pair(c)}</button>`;
+function grid(){const A=all(),n=(g,f)=>A.filter(c=>c.g===g&&(f==='all'||state(c)===f)).length;
+ $('secs').innerHTML=Object.keys(NAME).map(g=>{const t=n(g,'all');return`<button data-sec="${g}" aria-pressed="${g===sec}">${NAME[g]}<span class="mix">${['s','a','m'].map(k=>`<i class="${k}" style="width:${n(g,k)/t*100}%"></i>`).join('')}</span><small>${n(g,'s')} of ${t} solid</small></button>`}).join('');
+ $('flt').innerHTML=[['all','All'],['m','Missed last time'],['a','Learning'],['s','Solid'],['u','Not seen']].map(([k,t])=>`<button data-flt="${k}" aria-pressed="${k===flt}">${t} ${n(sec,k)}</button>`).join('');
+ $('cells').innerHTML=A.filter(c=>c.g===sec&&(flt==='all'||state(c)===flt)).map((c,i)=>{const k=state(c);return`<button class="${k}" style="--n:${i}" data-see="${esc(c.id)}" lang="ja">${k==='m'?'✕ ':k==='s'?'◯ ':''}${esc(title(c))}</button>`}).join('')||'<p class="note">None in this group yet.</p>'}
+let seen=null;
+function see(id){const c=find(id);if(!c)return;seen=id;const b=S.c[id];let h=`<div class="meta"><span>${NAME[c.g]}</span><span>${b?`right ${b[2]}×, missed ${b[3]}×`:'not seen yet'}</span></div>`;
+ if(!b)h+=`<h2 lang="ja">${c.g==='g'?'Grammar point':c.g==='v'?esc(c.w):NAME[c.g]+' question'}</h2><p>The answer stays hidden until you try it.</p>`;
+ else{if(c.g==='v')h+=`<div><h2 lang="ja">${esc(c.w)}（${esc(c.r)}）</h2><p>${esc(c.m)}</p></div>`+(c.s?`<p class="jp" lang="ja">${mark(c.s,c.w)}</p>`:'')+(c.t?`<p>${esc(c.t)}</p>`:'');
+  if(c.g==='g')h+=`<div><h2 lang="ja">〜${esc(c.a)}</h2><p>${esc(c.m)}</p></div><p class="jp" lang="ja">${esc(c.s).replace('＿','<u>'+esc(c.a)+'</u>')}</p><p>${esc(c.t)}</p>`;
+  if(c.g==='r')h+=`<p class="jp" lang="ja">${esc(c.p).replace(/\n/g,'<br>')}</p>`;
+  if(c.g==='l')h+=`<p class="jp" lang="ja">${c.d.map(x=>esc(x[1])).join('<br>')}</p>`;
+  if(c.n)h+=`<p><b lang="ja">${esc(c.q)}</b></p>`;
+  if(c.n||S.w[id])h+=(S.w[id]?`<p class="note" style="margin:0">Last missed ${esc(S.w[id][2])}</p>`:'')+pair(c);
+  if(c.n)h+=`<p>${esc(c.n)}</p>`;
+  h+=`<p class="note" style="margin:0">${b[1]<=day()?'Due for review now':'Next review '+esc(b[1])}</p>`}
+ h+=`<div class="row" style="margin-top:4px"><button class="main" data-do="one">${b?'Practice this one':'Try it now'}</button>${b?'<button data-do="dplay">Hear it</button><button data-do="dask">Copy to ask a friend</button>':''}<button data-do="close">Close</button></div><span id="dmsg" role="status"></span>`;
+ $('dlg').innerHTML=h;if(!$('dg').open)$('dg').showModal();$('dg').scrollTop=0}
+$('dg').addEventListener('close',hush);$('dg').addEventListener('click',e=>{if(e.target===$('dg'))$('dg').close()});
+function ownList(){
+ $('own').innerHTML=S.own.map((o,i)=>`<li><span><b lang="ja">${esc(o.w)}（${esc(o.r)}）</b><small>${esc(o.m)}</small></span><button data-del="${i}" aria-label="Remove ${esc(o.w)}">Remove</button></li>`).join('')||'<li>Words you add appear here and join your rounds.</li>'}
+$('sc').innerHTML=[['Vocabulary and grammar',19,60],['Reading',19,60],['Listening',19,60],['Total',100,180]].map(([n,a,b])=>`<p><span>${n}</span><b>${a} of ${b}</b></p><div><i style="width:${a/b*100}%"></i></div>`).join('');
+let gone=null;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.see)see(d.see);else if(d.sec){sec=d.sec;grid()}else if(d.flt){flt=d.flt;grid()}else if(b.id==='more'){more=!more;side()}else if(d.do==='close')$('dg').close();else if(d.do==='one'){$('dg').close();deal([seen]);top1()}else if(d.do==='dplay')play(find(seen),$('dmsg'));else if(d.do==='dask')copy(askText(find(seen),S.w[seen]||null),$('dmsg'));
+ else if(d.go){start(d.go);top1()}else if(d.do==='retry'){deal(Q.filter((k,i)=>!marks[i]));top1()}else if(d.i)answer(+d.i);else if(d.do==='next'){at++;next();top1();$('q').focus({preventScroll:true})}else if(d.do==='play')play();else if(d.do==='show'){cur.show=1;draw()}else if(d.do==='ask')copy(askText(),$('voice2'));
+ else if(d.del){const o=S.own.splice(+d.del,1)[0];gone=[o,S.c['o:'+o.w]];delete S.c['o:'+o.w];delete S.w['o:'+o.w];save();side();$('amsg').innerHTML='Removed. <button id="undo" type="button">Undo</button>';if(cur&&cur.id==='o:'+o.w)next()}
+ else if(b.id==='undo'&&gone){S.own.push(gone[0]);if(gone[1])S.c['o:'+gone[0].w]=gone[1];gone=null;save();side();$('amsg').textContent='Restored.'}
+ else if(b.id==='exp1'){const t=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));$('code').value=t;copy(t,$('bmsg'))}
+ else if(b.id==='imp'){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('code').value.trim()),c=>c.charCodeAt())));if(!o.c)throw 0;S=clean(o);save();side();start('all');$('bmsg').textContent='Progress restored.'}catch(x){$('bmsg').textContent='That code could not be read. Paste the whole code and try again.'}}});
+document.addEventListener('keydown',e=>{if($('dg').open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-4]$/.test(e.key))answer(e.key-1)});
+$('add').addEventListener('submit',e=>{e.preventDefault();const o={w:$('aw').value.trim(),r:$('ar').value.trim(),m:$('am').value.trim(),s:$('as').value.trim()};
+ if(!o.w||!o.r||!o.m)return;if(V.some(v=>v.w===o.w)||S.own.some(v=>v.w===o.w)){$('amsg').textContent='That word is already in your set.';return}
+ if(o.s&&!o.s.includes(o.w))o.s+='（'+o.w+'）';S.own.push(o);save();side();e.target.reset();$('amsg').textContent='Added. It will come up in your next rounds.'});
+$('date').addEventListener('change',e=>{if(e.target.value){S.date=e.target.value;save();side()}});
+$('len').addEventListener('change',e=>{S.len=+e.target.value;save();start(mode)});
+const F=['aw','ar','am','as','code'],hot=window.claude?.hot;
+const boot=d=>{d=d||{};if(d.f)F.forEach((k,i)=>$(k).value=d.f[i]||'');side();if(d.Q&&d.cur&&find(d.cur.id)){({mode,Q,at,cur,right,total}=d);marks=d.marks||[];combo=d.combo|0;Q=Q.slice(0,total);if(at>=total)at=total-1;modes();draw()}else if(d.marks&&d.total&&d.at>=d.total){({mode,Q,at,right,total,marks}=d);modes();finish()}else start('all')};
+hot?.snapshot?.(()=>({mode,Q,at,cur,right,total,marks,combo,f:F.map(k=>$(k).value)}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}</script></body></html>
