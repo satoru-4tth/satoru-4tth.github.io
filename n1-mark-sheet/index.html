@@ -75,6 +75,7 @@ header h1{font-size:32px;line-height:1.05;font-weight:900}header p{font-size:15p
 #stamp{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}#stamp svg{width:min(62vw,300px);animation:stamp 1.1s both}
 #stamp circle,#stamp path{fill:none;stroke-width:13;stroke-linecap:round;stroke-dasharray:270;animation:ink .4s both}
 @keyframes ink{from{stroke-dashoffset:270}}@keyframes stamp{0%{transform:scale(1.25)}35%,65%{transform:none;opacity:1}100%{opacity:0}}
+#pop{position:fixed;inset:0;margin:auto;width:max-content;max-width:min(86vw,360px);height:max-content;border:0;border-radius:14px;padding:20px 28px;background:var(--good);color:#fff;font-size:20px;font-weight:900;line-height:1.4;text-align:center;box-shadow:0 10px 40px #0006;z-index:9;pointer-events:none}#pop.n{background:var(--bad)}#pop b{display:block;font-size:44px;line-height:1.1}#pop small{display:block;font-size:15px;font-weight:500}#pop:not(:popover-open):not(.on){display:none}#pop:popover-open,#pop.on{animation:pop .35s}
 #fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6}#fx i{position:absolute;width:10px;height:17px;border-radius:5px}
 .score{display:flex;flex-wrap:wrap;align-items:center;gap:20px 36px}.ring{position:relative;width:210px;height:210px;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:11;stroke:var(--tint)}.ring .v{stroke:var(--good);stroke-linecap:round;transition:stroke-dashoffset 1.1s ease-out}
@@ -88,7 +89,7 @@ header h1{font-size:32px;line-height:1.05;font-weight:900}header p{font-size:15p
 <section id="quiz" class="band"><div class="modes" id="modes" role="group" aria-label="What to practice"></div>
 <div class="sheet"><div id="live"><div class="meta"><span id="kind"></span><span id="pos"></span></div><div class="bar"><i id="fill"></i></div>
 <div id="q" class="jp" lang="ja" tabindex="-1"></div><p id="ask"></p><div id="opts"></div><div id="exp" aria-live="polite" hidden></div></div>
-<div id="done" hidden></div></div></section><div id="stamp" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div>
+<div id="done" hidden></div></div></section><div id="stamp" aria-hidden="true"></div><div id="pop" popover="manual" role="status"></div><div id="fx" aria-hidden="true"></div>
 <style>
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 24px;margin:18px 0 0}.nums div{border-top:3px solid var(--red);padding-top:8px}.nums b{display:block;font-size:34px;font-weight:900;line-height:1.1}.nums span{font-size:15px;color:var(--soft)}
 h3{margin:36px 0 0;font-size:21px;line-height:1.3;font-weight:900}
@@ -356,7 +357,10 @@ function play(c=find(cur.id),el){const say=m=>{const e=el||$('voice2')||$('voice
  const vs=syn.getVoices().filter(v=>/^ja/i.test(v.lang));if(syn.getVoices().length&&!vs.length)return say('No Japanese voice is installed on this device. Add one in its text-to-speech settings, or read the script.');
  const ls=c.g==='l'?[...c.d,['n',c.q]]:[['n',c.g==='g'?c.s.replace('＿',c.a):c.g==='r'?c.p:c.s||c.w]];say('');
  let i=0;const go=()=>{if(me!==run||i>=ls.length)return;const[w,t]=ls[i++],u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(vs.length)u.voice=vs[w==='m'&&vs[1]?1:0];u.pitch=w==='m'?.7:w==='f'?1.2:1;u.onend=()=>setTimeout(go,300);u.onerror=e=>{if(me===run&&!/cancel|interrupt/.test(e.error))say('Audio did not play. Read the script instead.')};syn.speak(u)};go()}
-const copy=(t,el)=>{const no=()=>{el.textContent='Copying was blocked by the browser.'};try{navigator.clipboard.writeText(t).then(()=>{el.textContent='Copied.'},no)}catch(e){no()}};
+// Popup in the middle of the screen, above any open dialog
+function popup(t,sub,y=true){const p=$('pop');clearTimeout(popup.t);try{p.hidePopover()}catch(e){}p.classList.remove('on');p.className=y?'':'n';p.innerHTML=`<b aria-hidden="true">${y?'✓':'✕'}</b>${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}`;
+ try{p.showPopover()}catch(e){void p.offsetWidth;p.classList.add('on')}popup.t=setTimeout(()=>{try{p.hidePopover()}catch(e){}p.classList.remove('on')},y?1800:3500)}
+const copy=(t,el)=>{const no=()=>{el.textContent=T('Copying was blocked by the browser.','ブラウザがコピーを止めました。');popup(T('Could not copy','コピーできませんでした'),'',false)};try{navigator.clipboard.writeText(t).then(()=>{el.textContent='';popup(T('Copied!','コピーしました！'),T('Now paste it where you need it.','使いたいところに貼り付けてください。'))},no)}catch(e){no()}};
 function askText(c=find(cur.id),w){const q=c.g==='g'?c.s.replace('＿','（　　）'):c.g==='r'?c.p+'\n'+c.q:c.g==='l'?c.d.map(x=>x[1]).join('\n')+'\n'+c.q:(c.s||c.w)+'\n「'+c.w+'」';
  if(w!==undefined)return'この問題、教えてもらえますか？\n'+q+'\n正解: '+(w?w[1]:c.a||c.r)+(w?'\n私の答え: '+w[0]:'');
  return'この問題、教えてもらえますか？\n'+q+'\n'+cur.o.map((t,i)=>(i+1)+'. '+t).join('\n')+'\n正解: '+cur.a+(cur.o[cur.pick]!==cur.a?'\n私の答え: '+cur.o[cur.pick]:'')}
@@ -535,7 +539,7 @@ function friends(msg){const el=$('friends'),v0=$('fn')?[$('fn').value,$('fs').ch
  else h+=`<div class="inv"><b>${T('Invite link','招待リンク')}</b><p id="fl">${esc(link())}</p><button class="main" data-do="invite">${T('Copy invite link','招待リンクをコピー')}</button></div><div class="row"><button data-do="toggle">${group.share?T('Stop sharing mine','自分の進捗を隠す'):T('Share mine too','自分の進捗も見せる')}</button><button data-do="leave">${T('Leave group','グループを抜ける')}</button></div>${fail?`<div class="toast n">✕ ${T('Could not load the group. Trying again soon.','読み込めませんでした。少し待って、もう一度試します。')}</div>`:''}<div class="ppl">${people?people.map(person).join(''):fail?'':`<p>${T('Loading…','読み込み中…')}</p>`}</div>${people&&people.length<2?`<p class="note">${T('Only you are here so far. Send the invite link to a friend.','まだ自分だけです。招待リンクを友達に送ってください。')}</p>`:''}`;
  el.innerHTML=h+`<div id="fmsg" role="status">${msg?`<div class="toast n">✕ ${esc(msg)}</div>`:''}</div>`;if(v0&&$('fn')){$('fn').value=v0[0];$('fs').checked=v0[1]}}
 async function social(k){const say=(t,y)=>note('fmsg',t,y);
- if(k==='invite'){try{await navigator.clipboard.writeText(link());say(T('Invite link copied. Paste it into Discord.','招待リンクをコピーしました。Discordに貼ってください。'),1)}catch(e){getSelection().selectAllChildren($('fl'));say(T('Copying was blocked. The link is selected, so copy it by hand.','コピーできませんでした。リンクを選択したので、手動でコピーしてください。'))}return}
+ if(k==='invite'){try{await navigator.clipboard.writeText(link());popup(T('Invite link copied!','招待リンクをコピーしました！'),T('Paste it into a Discord message.','Discordのメッセージに貼り付けてください。'))}catch(e){getSelection().selectAllChildren($('fl'));popup(T('Could not copy','コピーできませんでした'),'',false);say(T('Copying was blocked. The link is selected, so copy it by hand.','コピーできませんでした。リンクを選択したので、手動でコピーしてください。'))}return}
  let n='',sh=true;if(k==='enter'){n=$('fn').value.trim();sh=$('fs').checked;if(!n){say(T('Enter a name.','名前を入れてください。'));return $('fn').focus()}}
  const to=invited||rnd(20);
  try{await queue(async()=>{const old=group,gone2=g=>at3('/groups/'+g+'/'+me.uid).then(u=>call(u,{method:'DELETE'}));
